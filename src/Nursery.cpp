@@ -160,7 +160,7 @@ void Nursery::registerArrival(int supplierId, int varietyId, int quantity, doubl
     }
     if (!sup) throw NotFoundException("Поставщик не найден");
 
-    static std::mt19937 rng{std::random_device{}()};
+    static std::mt19937 rng{std::random_device{}()}; // NOSONAR cpp:S2245 - non-security use: supplier quality jitter for defect simulation
     std::normal_distribution<double> dist(0.0, 0.05);
     double actualQuality = sup->getQuality() + dist(rng);
     if (actualQuality < 0.0) actualQuality = 0.0;

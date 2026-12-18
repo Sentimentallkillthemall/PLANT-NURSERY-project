@@ -643,6 +643,40 @@ static std::string BatchVarietyName(int batchId) {
     return "—";
 }
 
+static bool TryAddVarietyToCart(int varietyId) {
+    for (auto* p : nursery.getPlants()) {
+        if (p->getVarietyId() != varietyId) continue;
+        if (!p->isSellable(nursery.getCurrentDate())) continue;
+        if (std::find(buyerCart.begin(), buyerCart.end(), p->getId()) != buyerCart.end()) continue;
+        buyerCart.push_back(p->getId());
+        return true;
+    }
+    return false;
+}
+
+static void CalcTextureUV(GLuint tex, float cardW, float cardH, ImVec2& uv0, ImVec2& uv1) {
+    uv0 = ImVec2(0.0f, 0.0f);
+    uv1 = ImVec2(1.0f, 1.0f);
+    float targetAspect = cardW / cardH;
+    float srcAspect = 1.0f;
+    int tw = 0, th = 0;
+    glBindTexture(GL_TEXTURE_2D, tex);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
+    if (tw > 0 && th > 0) srcAspect = (float)tw / (float)th;
+    if (srcAspect > targetAspect) {
+        float crop = targetAspect / srcAspect;
+        float off = (1.0f - crop) * 0.5f;
+        uv0.x = off;
+        uv1.x = off + crop;
+    } else {
+        float crop = srcAspect / targetAspect;
+        float off = (1.0f - crop) * 0.5f;
+        uv0.y = off;
+        uv1.y = off + crop;
+    }
+}
+
 struct UpcomingEvent {
     std::string date;
     std::string title;
@@ -911,25 +945,8 @@ static void DrawBuyerCatalog() {
         float cardH = cardW * 1.15f;
         if (tex) {
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
-            float targetAspect = cardW / cardH;
-            float srcAspect = 1.0f;
-            int tw = 0, th = 0;
-            glBindTexture(GL_TEXTURE_2D, tex);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
-            glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);
-            if (tw > 0 && th > 0) srcAspect = (float)tw / (float)th;
-            ImVec2 uv0(0.0f, 0.0f), uv1(1.0f, 1.0f);
-            if (srcAspect > targetAspect) {
-                float crop = targetAspect / srcAspect;
-                float off = (1.0f - crop) * 0.5f;
-                uv0.x = off;
-                uv1.x = off + crop;
-            } else {
-                float crop = srcAspect / targetAspect;
-                float off = (1.0f - crop) * 0.5f;
-                uv0.y = off;
-                uv1.y = off + crop;
-            }
+            ImVec2 uv0, uv1;
+            CalcTextureUV(tex, cardW, cardH, uv0, uv1);
             if (ImGui::ImageButton(("##card" + std::to_string(s.varietyId)).c_str(), (ImTextureID)tex, ImVec2(cardW, cardH), uv0, uv1)) {
                 selectedVarietyId = s.varietyId;
                 showVarietyDetail = true;
@@ -962,16 +979,7 @@ static void DrawBuyerCatalog() {
         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.65f, 0.78f, 0.63f, 1.0f));
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.08f, 0.21f, 0.10f, 1.0f));
         if (ImGui::Button(("+ В заказ##" + std::to_string(s.varietyId)).c_str(), ImVec2(110, 36))) {
-            int added = 0;
-            for (auto* p : nursery.getPlants()) {
-                if (p->getVarietyId() != s.varietyId) continue;
-                if (!p->isSellable(nursery.getCurrentDate())) continue;
-                if (std::find(buyerCart.begin(), buyerCart.end(), p->getId()) != buyerCart.end()) continue;
-                buyerCart.push_back(p->getId());
-                ++added;
-                break;
-            }
-            if (added == 0) ShowError("Нет готовых растений этого сорта");
+            if (!TryAddVarietyToCart(s.varietyId)) ShowError("Нет готовых растений этого сорта");
         }
         ImGui::PopStyleColor(4);
         ImGui::EndGroup();
@@ -1958,6 +1966,22 @@ static void DrawVarietyDetail() {
             ImGui::PopStyleColor();
             ImGui::PopFont();
             ImGui::Separator();
+            ImGui::PushFont(interSemiBold);
+            ImGui::Text("Характеристики:");
+            ImGui::PopFont();
+            if (var->getPlantType() == "дерево") {
+                ImGui::Text("Высота: %.1f м", var->getHeightM());
+                ImGui::Text("Освещённость: %s", var->getLightRequirement().c_str());
+            } else if (var->getPlantType() == "цветок") {
+                ImGui::Text("Период цветения: %s", var->getBloomPeriod().c_str());
+                ImGui::Text("Цвет цветения: %s", var->getColor().c_str());
+            } else if (var->getPlantType() == "кустарник") {
+                ImGui::Text("Диаметр кроны: %.1f м", var->getCrownDiameter());
+                ImGui::Text("Форма роста: %s", var->getGrowthForm().c_str());
+            }
+            ImGui::Text("Адаптация: %d дн · Свет: %s · Место: %s",
+                        var->getAdaptationDays(), var->getLightRequirement().c_str(), var->getPreferredLocation().c_str());
+            ImGui::Separator();
             ImGui::Text("Инструкция по уходу:");
             Plant* sample = nullptr;
             for (auto* p : nursery.getPlants()) if (p->getVarietyId() == selectedVarietyId) { sample = p; break; }
@@ -2003,6 +2027,22 @@ static void DrawVarietyDetail() {
         ImGui::Text("Сорт: %s", var->getName().c_str());
         ImGui::Text("Тип: %s | Цвет: %s", var->getPlantType().c_str(), var->getColor().c_str());
         ImGui::Text("Цена: %.2f BYN", var->getPrice());
+        ImGui::Separator();
+        ImGui::PushFont(interSemiBold);
+        ImGui::Text("Характеристики сорта:");
+        ImGui::PopFont();
+        if (var->getPlantType() == "дерево") {
+            ImGui::Text("Высота: %.1f м", var->getHeightM());
+            ImGui::Text("Освещённость: %s", var->getLightRequirement().c_str());
+        } else if (var->getPlantType() == "цветок") {
+            ImGui::Text("Период цветения: %s", var->getBloomPeriod().c_str());
+            ImGui::Text("Цвет цветения: %s", var->getColor().c_str());
+        } else if (var->getPlantType() == "кустарник") {
+            ImGui::Text("Диаметр кроны: %.1f м", var->getCrownDiameter());
+            ImGui::Text("Форма роста: %s", var->getGrowthForm().c_str());
+        }
+        ImGui::Text("Адаптация: %d дн · Свет: %s · Место: %s",
+                    var->getAdaptationDays(), var->getLightRequirement().c_str(), var->getPreferredLocation().c_str());
         auto stocks = nursery.stockByVariety();
         for (const auto& s : stocks) {
             if (s.varietyId != selectedVarietyId) continue;
@@ -2013,11 +2053,12 @@ static void DrawVarietyDetail() {
         ImGui::EndGroup();
         ImGui::Separator();
         ImGui::Text("Экземпляры:");
-        if (ImGui::BeginTable("VarietyPlants", 5, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_NoHostExtendX, ImVec2(0, 380))) {
+        if (ImGui::BeginTable("VarietyPlants", 6, ImGuiTableFlags_Borders | ImGuiTableFlags_RowBg | ImGuiTableFlags_ScrollY | ImGuiTableFlags_NoHostExtendX, ImVec2(0, 380))) {
             ImGui::TableSetupColumn("ID", ImGuiTableColumnFlags_WidthFixed, 40);
-            ImGui::TableSetupColumn("Место", ImGuiTableColumnFlags_WidthFixed, 150);
-            ImGui::TableSetupColumn("Здоровье", ImGuiTableColumnFlags_WidthFixed, 130);
-            ImGui::TableSetupColumn("Статус", ImGuiTableColumnFlags_WidthFixed, 180);
+            ImGui::TableSetupColumn("Место", ImGuiTableColumnFlags_WidthFixed, 130);
+            ImGui::TableSetupColumn("Особенности", ImGuiTableColumnFlags_WidthFixed, 190);
+            ImGui::TableSetupColumn("Здоровье", ImGuiTableColumnFlags_WidthFixed, 110);
+            ImGui::TableSetupColumn("Статус", ImGuiTableColumnFlags_WidthFixed, 160);
             ImGui::TableSetupColumn("Действия", ImGuiTableColumnFlags_WidthFixed, 280);
             ImGui::TableHeadersRow();
             for (auto* p : nursery.getPlants()) {
@@ -2025,6 +2066,16 @@ static void DrawVarietyDetail() {
                 ImGui::TableNextRow();
                 ImGui::TableNextColumn(); ImGui::Text("%d", p->getId());
                 ImGui::TableNextColumn(); ImGui::Text("%s", LocationName(p->getLocationId()).c_str());
+                ImGui::TableNextColumn();
+                if (auto* t = dynamic_cast<Tree*>(p)) {
+                    ImGui::Text("Высота %.1f м · свет %s", t->getHeightM(), t->getLightRequirement().c_str());
+                } else if (auto* f = dynamic_cast<Flower*>(p)) {
+                    ImGui::Text("%s · цвет %s", f->getBloomPeriod().c_str(), f->getBloomColor().c_str());
+                } else if (auto* s = dynamic_cast<Shrub*>(p)) {
+                    ImGui::Text("Крона %.1f м · %s", s->getCrownDiameter(), s->getGrowthForm().c_str());
+                } else {
+                    ImGui::Text("—");
+                }
                 ImGui::TableNextColumn();
                 if (p->getStatus() == "ПРОДАНО" || p->getStatus() == "СПИСАНО") ImGui::Text("—");
                 else ColoredText(p->getHealth());

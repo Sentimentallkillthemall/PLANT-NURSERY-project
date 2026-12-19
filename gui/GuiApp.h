@@ -2,12 +2,17 @@
 
 #include "AuthService.h"
 #include "BatchesTab.h"
+#include "BuyerCatalogTab.h"
 #include "DashboardTab.h"
 #include "LocationsTab.h"
 #include "LoginScreen.h"
 #include "Nursery.h"
+#include "OrdersTab.h"
+#include "PlantsTab.h"
 #include "SuppliersTab.h"
 #include "TextureCache.h"
+#include "VarietiesTab.h"
+#include "VarietyDetailModal.h"
 #include "imgui.h"
 #include <string>
 #include <vector>
@@ -33,16 +38,12 @@ public:
     void drawError();
     void startSession(const UserAccount& u);
     void endSession();
+    void drawPlantDetail();
+    void openPlantDetail(int plantId);
+    std::vector<int>& getBuyerCart() { return buyerCatalogTab.getCart(); }
 
 private:
     void seedData();
-    void drawBuyerCatalog();
-    void drawPlantsTab();
-    void drawVarietiesTab();
-    void drawOrdersTab();
-    void drawPlantDetail();
-    void drawVarietyDetail();
-    bool tryAddVarietyToCart(int varietyId);
 
     Nursery nursery;
     AuthService auth;
@@ -52,6 +53,11 @@ private:
     BatchesTab batchesTab{*this, nursery};
     LocationsTab locationsTab{*this, nursery};
     SuppliersTab suppliersTab{*this, nursery};
+    BuyerCatalogTab buyerCatalogTab{*this, nursery, varietyDetailModal};
+    VarietyDetailModal varietyDetailModal{*this, nursery, buyerCatalogTab};
+    PlantsTab plantsTab{*this, nursery, varietyDetailModal};
+    VarietiesTab varietiesTab{*this, nursery, textures};
+    OrdersTab ordersTab{*this, nursery};
 
     ImFont* playfairFont = nullptr;
     ImFont* playfairBold = nullptr;
@@ -61,49 +67,8 @@ private:
     ImFont* interBold = nullptr;
     ImFont* interHeader = nullptr;
 
-    char buf1[256] = "", buf2[256] = "", buf3[256] = "";
-    char orderClient[256] = "", orderPhone[256] = "";
     char errorMsg[512] = "";
-    int intVal = 0;
-    int orderPlantId = 0;
-    int orderIdVal = 0;
     int selectedPlantId = -1;
-    int locationIdVal = 0;
-    int varietyTypeIdx = 0;
-    int varietyLocIdx = 0;
-    int lightIdx = 1;
-    float priceVal = 0.0f;
-    float heightVal = 2.5f;
-    int bloomIdx = 0;
-    float crownVal = 1.2f;
-    int growthIdx = 0;
-    int editVarietyId = -1;
-    char editName[256] = "";
-    char editColor[256] = "";
-    int editAdapt = 0;
-    int editLightIdx = 1;
-    int editLocIdx = 0;
-    float editPrice = 0.0f;
-    float editHeight = 0.0f;
-    int editBloomIdx = 0;
-    float editCrown = 0.0f;
-    int editGrowthIdx = 0;
-    int arrivalSupplierIdx = 0;
-    int arrivalLocationIdx = -1;
-    int arrivalQty = 1;
-    float arrivalCost = 0.0f;
-    int arrivalVarietyId = -1;
-    int selectedVarietyId = -1;
-    int orderQty = 1;
     bool showPlantDetail = false;
-    bool showVarietyDetail = false;
     int currentTab = 0;
-    std::vector<int> cartPlantIds;
-    std::vector<int> buyerCart;
-    int plantsSortIdx = 0;
-    bool ordersMineOnly = false;
-    int lastBuyerOrderId = -1;
-    char lastBuyerOrderInfo[512] = "";
-    bool showBuyerOrderSuccess = false;
-    char varietyImageBuf[256] = "";
 };

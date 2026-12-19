@@ -78,21 +78,10 @@ std::istream& operator>>(std::istream& is, Plant& p) {
         if (value < 0) { is.setstate(std::ios::failbit); return false; }
         return true;
     };
-    if (!(is >> p.id)) return is;
-    if (!readSep()) return is;
-    if (!(is >> p.varietyId)) return is;
-    if (!readSep()) return is;
-    if (!(is >> p.batchId)) return is;
-    if (!readSep()) return is;
-    if (!(is >> p.locationId)) return is;
-    if (!readSep()) return is;
-    if (!readNonNegative(p.price)) return is;
-    if (!readSep()) return is;
-    if (!readNonNegative(p.ageMonths)) return is;
-    if (!readSep()) return is;
-    if (!(is >> p.health)) return is;
-    if (!readSep()) return is;
-    if (!(is >> p.status)) return is;
+    bool ok = (is >> p.id) && readSep() && (is >> p.varietyId) && readSep() && (is >> p.batchId) && readSep() &&
+              (is >> p.locationId) && readSep() && readNonNegative(p.price) && readSep() &&
+              readNonNegative(p.ageMonths) && readSep() && (is >> p.health) && readSep() && (is >> p.status);
+    (void)ok;
     return is;
 }
 

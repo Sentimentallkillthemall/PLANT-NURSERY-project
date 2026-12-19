@@ -1,7 +1,12 @@
 #pragma once
 
 #include "AuthService.h"
+#include "BatchesTab.h"
+#include "DashboardTab.h"
+#include "LocationsTab.h"
+#include "LoginScreen.h"
 #include "Nursery.h"
+#include "SuppliersTab.h"
 #include "TextureCache.h"
 #include "imgui.h"
 #include <string>
@@ -24,29 +29,29 @@ public:
     ImFont* getInterSemiBold() const { return interSemiBold; }
     ImFont* getInterBold() const { return interBold; }
     ImFont* getInterHeader() const { return interHeader; }
+    void showError(const char* msg);
+    void drawError();
+    void startSession(const UserAccount& u);
+    void endSession();
 
 private:
     void seedData();
-    void showError(const char* msg);
-    void drawError();
-    void drawLogin();
-    void drawDashboard();
     void drawBuyerCatalog();
     void drawPlantsTab();
     void drawVarietiesTab();
-    void drawBatchesTab();
-    void drawLocationsTab();
-    void drawSuppliersTab();
     void drawOrdersTab();
     void drawPlantDetail();
     void drawVarietyDetail();
     bool tryAddVarietyToCart(int varietyId);
-    void startSession(const UserAccount& u);
-    void endSession();
 
     Nursery nursery;
     AuthService auth;
     TextureCache textures;
+    LoginScreen loginScreen{*this, auth};
+    DashboardTab dashboardTab{*this, nursery};
+    BatchesTab batchesTab{*this, nursery};
+    LocationsTab locationsTab{*this, nursery};
+    SuppliersTab suppliersTab{*this, nursery};
 
     ImFont* playfairFont = nullptr;
     ImFont* playfairBold = nullptr;
@@ -56,9 +61,7 @@ private:
     ImFont* interBold = nullptr;
     ImFont* interHeader = nullptr;
 
-    char buf1[256] = "", buf2[256] = "", buf3[256] = "", buf4[256] = "", buf5[256] = "", buf6[256] = "";
-    char buf7[256] = "", buf8[256] = "", buf9[256] = "";
-    char bufCountry[256] = "";
+    char buf1[256] = "", buf2[256] = "", buf3[256] = "";
     char orderClient[256] = "", orderPhone[256] = "";
     char errorMsg[512] = "";
     int intVal = 0;
@@ -89,29 +92,14 @@ private:
     int arrivalLocationIdx = -1;
     int arrivalQty = 1;
     float arrivalCost = 0.0f;
-    float supplierQualityPct = 90.0f;
-    float supplierPriceFactor = 1.0f;
     int arrivalVarietyId = -1;
     int selectedVarietyId = -1;
     int orderQty = 1;
     bool showPlantDetail = false;
     bool showVarietyDetail = false;
     int currentTab = 0;
-    char loginBuf[256] = "";
-    char passwordBuf[256] = "";
     std::vector<int> cartPlantIds;
     std::vector<int> buyerCart;
-    bool authRegisterMode = false;
-    bool authShowPassword = false;
-    bool authShowPassword2 = false;
-    char regNameBuf[256] = "";
-    char regPhoneBuf[256] = "";
-    char regEmailBuf[256] = "";
-    char regPasswordBuf[256] = "";
-    char regPassword2Buf[256] = "";
-    char authError[512] = "";
-    char authInfo[512] = "";
-    int authFailedAttempts = 0;
     int plantsSortIdx = 0;
     bool ordersMineOnly = false;
     int lastBuyerOrderId = -1;

@@ -68,23 +68,30 @@ std::ostream& operator<<(std::ostream& os, const Plant& p) {
 }
 
 std::istream& operator>>(std::istream& is, Plant& p) {
-    char sep;
+    auto readSep = [&is]() {
+        char sep = '\0';
+        if (!(is >> sep) || sep != ';') is.setstate(std::ios::failbit);
+        return static_cast<bool>(is);
+    };
+    auto readNonNegative = [&is](auto& value) {
+        if (!(is >> value)) return false;
+        if (value < 0) { is.setstate(std::ios::failbit); return false; }
+        return true;
+    };
     if (!(is >> p.id)) return is;
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
+    if (!readSep()) return is;
     if (!(is >> p.varietyId)) return is;
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
+    if (!readSep()) return is;
     if (!(is >> p.batchId)) return is;
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
+    if (!readSep()) return is;
     if (!(is >> p.locationId)) return is;
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
-    if (!(is >> p.price)) return is;
-    if (p.price < 0) { is.setstate(std::ios::failbit); return is; }
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
-    if (!(is >> p.ageMonths)) return is;
-    if (p.ageMonths < 0) { is.setstate(std::ios::failbit); return is; }
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
+    if (!readSep()) return is;
+    if (!readNonNegative(p.price)) return is;
+    if (!readSep()) return is;
+    if (!readNonNegative(p.ageMonths)) return is;
+    if (!readSep()) return is;
     if (!(is >> p.health)) return is;
-    if (!(is >> sep) || sep != ';') { is.setstate(std::ios::failbit); return is; }
+    if (!readSep()) return is;
     if (!(is >> p.status)) return is;
     return is;
 }

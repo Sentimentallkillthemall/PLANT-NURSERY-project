@@ -60,6 +60,8 @@ void LocationsTab::draw() {
         ImGui::Combo("Освещённость", &lightIdx, locLight, 3);
         if (ImGui::Button("Добавить")) {
             try {
+                if (varietyLocIdx < 0 || varietyLocIdx >= 3) varietyLocIdx = 0;
+                if (lightIdx < 0 || lightIdx >= 3) lightIdx = 1;
                 nursery.addLocation(buf4, locTypes[varietyLocIdx], intVal, locLight[lightIdx]);
                 buf4[0] = '\0';
                 ImGui::CloseCurrentPopup();

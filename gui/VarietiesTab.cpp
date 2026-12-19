@@ -147,6 +147,11 @@ void VarietiesTab::draw() {
         ImGui::Separator();
         if (ImGui::Button("Добавить")) {
             try {
+                if (varietyTypeIdx < 0 || varietyTypeIdx >= 3) varietyTypeIdx = 0;
+                if (lightIdx < 0 || lightIdx >= 3) lightIdx = 1;
+                if (varietyLocIdx < 0 || varietyLocIdx >= 3) varietyLocIdx = 0;
+                if (bloomIdx < 0 || bloomIdx >= 4) bloomIdx = 0;
+                if (growthIdx < 0 || growthIdx >= 3) growthIdx = 0;
                 nursery.addVariety(buf1, types[varietyTypeIdx], buf3, intVal, lightLevels[lightIdx], locTypes[varietyLocIdx], priceVal,
                                    heightVal, bloomPeriods[bloomIdx], crownVal, growthForms[growthIdx]);
                 int newId = 0;
@@ -221,6 +226,10 @@ void VarietiesTab::draw() {
             ImGui::Separator();
             if (ImGui::Button("Сохранить")) {
                 try {
+                    if (editLightIdx < 0 || editLightIdx >= 3) editLightIdx = 1;
+                    if (editLocIdx < 0 || editLocIdx >= 3) editLocIdx = 0;
+                    if (editBloomIdx < 0 || editBloomIdx >= 4) editBloomIdx = 0;
+                    if (editGrowthIdx < 0 || editGrowthIdx >= 3) editGrowthIdx = 0;
                     nursery.updateVariety(editVarietyId, editName, editColor, editAdapt,
                                           lightLevels[editLightIdx], locTypes[editLocIdx], editPrice,
                                           editHeight, bloomPeriods[editBloomIdx], editCrown, growthForms[editGrowthIdx]);

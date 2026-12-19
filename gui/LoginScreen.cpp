@@ -90,7 +90,7 @@ void LoginScreen::draw() {
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.98f, 0.97f, 0.95f, 1.0f));
         if (ImGui::Button("Войти", ImVec2(-1, 44))) submit = true;
         ImGui::PopStyleColor(4);
-        ImGui::TextColored(hintColor, "Администратор: admin / 1234");
+        
         if (submit) {
             std::string login = GuiUtils::trimStr(loginBuf);
             std::string password = passwordBuf;

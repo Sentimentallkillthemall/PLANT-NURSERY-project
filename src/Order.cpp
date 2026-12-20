@@ -65,12 +65,12 @@ bool Order::cancel() {
     return false;
 }
 
-bool Order::isFulfillableBy(const std::string& date) const {
+bool Order::isFulfillableBy(std::string_view date) const {
     if (dueDate.empty()) return true;
     return dueDate <= date;
 }
 
-bool Order::isOverdue(const std::string& currentDate) const {
+bool Order::isOverdue(std::string_view currentDate) const {
     if (dueDate.empty()) return false;
     if (status != "НОВЫЙ" && status != "СОБРАН") return false;
     return currentDate > dueDate;

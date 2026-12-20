@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 class Variety {
 private:
@@ -24,8 +25,8 @@ public:
             double crownDiameter = 0.0, const std::string& growthForm = "");
 
     void printInfo() const;
-    bool matchesName(const std::string& query) const;
-    bool fitsLocationType(const std::string& type) const;
+    bool matchesName(std::string_view query) const;
+    bool fitsLocationType(std::string_view type) const;
     void writeTo(std::ostream& os) const;
 
     int getId() const { return id; }

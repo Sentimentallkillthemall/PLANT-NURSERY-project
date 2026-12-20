@@ -1,6 +1,7 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 #include <vector>
 
 struct OrderItem {
@@ -26,8 +27,8 @@ public:
     bool removeItem(int plantId);
     bool advanceStatus();
     bool cancel();
-    bool isFulfillableBy(const std::string& date) const;
-    bool isOverdue(const std::string& currentDate) const;
+    bool isFulfillableBy(std::string_view date) const;
+    bool isOverdue(std::string_view currentDate) const;
     void writeTo(std::ostream& os) const;
 
     int getId() const { return id; }

@@ -30,10 +30,10 @@ std::string todayDate() {
     return std::string(buf);
 }
 
-std::string addDays(const std::string& date, int n) {
-    int y = std::stoi(date.substr(0, 4));
-    int m = std::stoi(date.substr(5, 2));
-    int d = std::stoi(date.substr(8, 2));
+std::string addDays(std::string_view date, int n) {
+    int y = std::stoi(std::string(date.substr(0, 4)));
+    int m = std::stoi(std::string(date.substr(5, 2)));
+    int d = std::stoi(std::string(date.substr(8, 2)));
 
     while (n > 0) {
         ++d;
@@ -59,16 +59,16 @@ std::string addDays(const std::string& date, int n) {
     return std::string(buf);
 }
 
-bool dateBefore(const std::string& a, const std::string& b) {
+bool dateBefore(std::string_view a, std::string_view b) {
     return a < b;
 }
 
-int daysBetween(const std::string& from, const std::string& to) {
+int daysBetween(std::string_view from, std::string_view to) {
     if (from.size() < 10 || to.size() < 10) return 0;
-    auto toDays = [](const std::string& d) {
-        int y = std::stoi(d.substr(0, 4));
-        int m = std::stoi(d.substr(5, 2));
-        int day = std::stoi(d.substr(8, 2));
+    auto toDays = [](std::string_view d) {
+        int y = std::stoi(std::string(d.substr(0, 4)));
+        int m = std::stoi(std::string(d.substr(5, 2)));
+        int day = std::stoi(std::string(d.substr(8, 2)));
         static const int cum[] = {0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334};
         int days = y * 365 + y / 4 - y / 100 + y / 400 + cum[m - 1] + day;
         if (isLeapYear(y) && m > 2) ++days;
@@ -77,7 +77,7 @@ int daysBetween(const std::string& from, const std::string& to) {
     return toDays(to) - toDays(from);
 }
 
-bool isValidPhone(const std::string& phone) {
+bool isValidPhone(std::string_view phone) {
     static const std::regex re(R"(^\+[1-9]\d{0,2}([ -]\d{1,4}){1,5}$)");
-    return std::regex_match(phone, re);
+    return std::regex_match(std::string(phone), re);
 }

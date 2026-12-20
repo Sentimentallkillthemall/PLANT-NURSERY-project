@@ -25,11 +25,11 @@ void Variety::printInfo() const {
     if (plantType == "кустарник") std::cout << "\nCrown diameter: " << crownDiameter << "\nGrowth form: " << growthForm;
 }
 
-bool Variety::matchesName(const std::string& query) const {
+bool Variety::matchesName(std::string_view query) const {
     return name.find(query) != std::string::npos;
 }
 
-bool Variety::fitsLocationType(const std::string& type) const {
+bool Variety::fitsLocationType(std::string_view type) const {
     return preferredLocation == type;
 }
 

@@ -1,18 +1,19 @@
 #pragma once
 
 #include <string>
+#include <string_view>
 
 // Текущая дата ПК в формате "YYYY-MM-DD"
 std::string todayDate();
 
 // Дата + n дней (n может быть отрицательным), формат "YYYY-MM-DD"
-std::string addDays(const std::string& date, int n);
+std::string addDays(std::string_view date, int n);
 
 // true, если a < b (строковое сравнение корректно для "YYYY-MM-DD")
-bool dateBefore(const std::string& a, const std::string& b);
+bool dateBefore(std::string_view a, std::string_view b);
 
 // Разница в днях: to - from (может быть отрицательной)
-int daysBetween(const std::string& from, const std::string& to);
+int daysBetween(std::string_view from, std::string_view to);
 
 // Международный телефон: +код страны (1-3 цифры, первая не 0), далее 1-5 групп по 1-4 цифры через дефис или пробел
-bool isValidPhone(const std::string& phone);
+bool isValidPhone(std::string_view phone);

@@ -20,8 +20,12 @@ private:
     Collection<Supplier> suppliers;
     Collection<Order> orders;
     std::string currentDate;
-    int nextPlantId = 1, nextOrderId = 1, nextBatchId = 1;
-    int nextVarietyId = 1, nextLocationId = 1, nextSupplierId = 1;
+    int nextPlantId = 1;
+    int nextOrderId = 1;
+    int nextBatchId = 1;
+    int nextVarietyId = 1;
+    int nextLocationId = 1;
+    int nextSupplierId = 1;
 public:
     Nursery();
 
@@ -84,7 +88,11 @@ public:
     std::vector<Plant*> sortedPlants(PlantSort sort) const;
     struct VarietyStock {
         int varietyId;
-        int total, ready, adapting, reserved, sold;
+        int total;
+        int ready;
+        int adapting;
+        int reserved;
+        int sold;
     };
     std::vector<VarietyStock> stockByVariety() const;
 

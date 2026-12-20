@@ -59,7 +59,8 @@ void GuiUtils::calcTextureUV(GLuint tex, float cardW, float cardH, ImVec2& uv0, 
     uv1 = ImVec2(1.0f, 1.0f);
     float targetAspect = cardW / cardH;
     float srcAspect = 1.0f;
-    int tw = 0, th = 0;
+    int tw = 0;
+    int th = 0;
     glBindTexture(GL_TEXTURE_2D, tex);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH, &tw);
     glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &th);

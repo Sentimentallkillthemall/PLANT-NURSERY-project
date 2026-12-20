@@ -278,7 +278,8 @@ void Nursery::autoPlace(int batchId) {
     };
     std::sort(candidates.begin(), candidates.end(),
               [&](const GrowingLocation* a, const GrowingLocation* b) {
-                  int la = lightRank(a), lb = lightRank(b);
+                  int la = lightRank(a);
+                  int lb = lightRank(b);
                   if (la != lb) return la < lb;
                   return a->freeSlots() > b->freeSlots();
               });
@@ -512,7 +513,9 @@ void Nursery::alerts() const {
 void Nursery::stockReport() const {
     std::cout << "=== ОСТАТКИ ===\n";
     for (const auto& v : varieties) {
-        int total = 0, ready = 0, adapting = 0;
+        int total = 0;
+        int ready = 0;
+        int adapting = 0;
         for (auto* p : plants) {
             if (p->getVarietyId() != v.getId()) continue;
             if (p->getStatus() == "ПРОДАНО" || p->getStatus() == "СПИСАНО") continue;

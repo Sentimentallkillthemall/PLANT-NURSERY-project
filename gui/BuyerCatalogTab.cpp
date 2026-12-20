@@ -41,7 +41,8 @@ void BuyerCatalogTab::draw() {
         float cardH = cardW * 1.15f;
         if (tex) {
             ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, ImVec2(0, 0));
-            ImVec2 uv0, uv1;
+            ImVec2 uv0;
+            ImVec2 uv1;
             GuiUtils::calcTextureUV(tex, cardW, cardH, uv0, uv1);
             if (ImGui::ImageButton(("##card" + std::to_string(s.varietyId)).c_str(), (ImTextureID)tex, ImVec2(cardW, cardH), uv0, uv1)) {
                 varietyDetail.open(s.varietyId);

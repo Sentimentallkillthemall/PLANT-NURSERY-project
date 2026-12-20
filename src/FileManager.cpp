@@ -84,8 +84,10 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
         std::getline(in, line);
         auto p = tokenize(line);
         if (p.size() < 8) throw InvalidDataException("Некорректная строка сорта");
-        double heightM = 0.0, crownDiameter = 0.0;
-        std::string bloomPeriod, growthForm;
+        double heightM = 0.0;
+        double crownDiameter = 0.0;
+        std::string bloomPeriod;
+        std::string growthForm;
         if (p[2] == "дерево" && p.size() >= 9) heightM = std::stod(p[8]);
         else if (p[2] == "цветок" && p.size() >= 9) bloomPeriod = p[8];
         else if (p[2] == "кустарник" && p.size() >= 10) { crownDiameter = std::stod(p[8]); growthForm = p[9]; }
@@ -208,7 +210,9 @@ void FileManager::createReport(const Nursery& nursery, const std::string& filena
     out << "Прибыль: " << nursery.totalProfit() << " BYN\n";
     out << "\n    Остатки по сортам    \n";
     for (const auto& v : nursery.getVarieties()) {
-        int total = 0, ready = 0, adapting = 0;
+        int total = 0;
+        int ready = 0;
+        int adapting = 0;
         for (auto* p : nursery.getPlants()) {
             if (p->getVarietyId() != v.getId()) continue;
             if (p->getStatus() == "ПРОДАНО" || p->getStatus() == "СПИСАНО") continue;

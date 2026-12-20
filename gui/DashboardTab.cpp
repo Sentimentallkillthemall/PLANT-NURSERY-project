@@ -8,7 +8,12 @@
 DashboardTab::DashboardTab(GuiApp& app_, Nursery& nursery_) : app(app_), nursery(nursery_) {}
 
 void DashboardTab::draw() {
-    int total = 0, ready = 0, adapting = 0, reserved = 0, quarantine = 0, sold = 0;
+    int total = 0;
+    int ready = 0;
+    int adapting = 0;
+    int reserved = 0;
+    int quarantine = 0;
+    int sold = 0;
     for (auto* p : nursery.getPlants()) {
         if (p->getStatus() == "ПРОДАНО") { ++sold; continue; }
         ++total;

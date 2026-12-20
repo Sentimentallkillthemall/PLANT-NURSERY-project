@@ -52,7 +52,9 @@ bool TextureCache::pickImageFile(char* outBuf, size_t outSize) {
 }
 
 GLuint TextureCache::loadTexture(const char* path) {
-    int w, h, channels;
+    int w;
+    int h;
+    int channels;
     unsigned char* data = nullptr;
 #ifdef _WIN32
     int wlen = MultiByteToWideChar(CP_UTF8, 0, path, -1, nullptr, 0);

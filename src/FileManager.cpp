@@ -2,54 +2,37 @@
 #include "Tree.h"
 #include "Flower.h"
 #include "Shrub.h"
+#include "Utils.h"
 #include "exceptions/InvalidDataException.h"
 #include <fstream>
 #include <sstream>
 #include <iostream>
 
-static std::vector<std::string> tokenize(const std::string& s) {
-    std::vector<std::string> tokens;
-    std::string cur;
-    bool inQuotes = false;
-    for (size_t i = 0; i < s.size(); ++i) {
-        char c = s[i];
-        if (c == '"') {
-            if (inQuotes && i + 1 < s.size() && s[i + 1] == '"') {
-                cur += '"';
-                ++i;
-            } else {
-                inQuotes = !inQuotes;
-            }
-        } else if (c == ' ' && !inQuotes) {
-            if (!cur.empty()) {
-                tokens.push_back(cur);
-                cur.clear();
-            }
-        } else {
-            cur += c;
-        }
+namespace {
+
+template <typename Collection>
+void writeSection(std::ofstream& out, const char* header, const Collection& items) {
+    out << header << ' ' << items.getSize() << "\n";
+    for (const auto& item : items) {
+        item.writeTo(out);
+        out << "\n";
     }
-    if (!cur.empty()) tokens.push_back(cur);
-    return tokens;
 }
+
+} // namespace
 
 void FileManager::saveState(const Nursery& nursery, const std::string& filename) {
     std::ofstream out(filename);
     if (!out) throw InvalidDataException("Не удалось открыть файл для записи: " + filename);
 
     out << "DATE " << nursery.getCurrentDate() << "\n";
-    out << "VARIETIES " << nursery.getVarieties().getSize() << "\n";
-    for (const auto& v : nursery.getVarieties()) { v.writeTo(out); out << "\n"; }
-    out << "LOCATIONS " << nursery.getLocations().getSize() << "\n";
-    for (const auto& l : nursery.getLocations()) { l.writeTo(out); out << "\n"; }
-    out << "SUPPLIERS " << nursery.getSuppliers().getSize() << "\n";
-    for (const auto& s : nursery.getSuppliers()) { s.writeTo(out); out << "\n"; }
-    out << "BATCHES " << nursery.getBatches().getSize() << "\n";
-    for (const auto& b : nursery.getBatches()) { b.writeTo(out); out << "\n"; }
+    writeSection(out, "VARIETIES", nursery.getVarieties());
+    writeSection(out, "LOCATIONS", nursery.getLocations());
+    writeSection(out, "SUPPLIERS", nursery.getSuppliers());
+    writeSection(out, "BATCHES", nursery.getBatches());
     out << "PLANTS " << nursery.getPlants().getSize() << "\n";
     for (auto* p : nursery.getPlants()) { p->writeTo(out); out << "\n"; }
-    out << "ORDERS " << nursery.getOrders().getSize() << "\n";
-    for (const auto& o : nursery.getOrders()) { o.writeTo(out); out << "\n"; }
+    writeSection(out, "ORDERS", nursery.getOrders());
 }
 
 void FileManager::loadState(Nursery& nursery, const std::string& filename) {
@@ -60,21 +43,25 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
     std::string line;
 
     if (!std::getline(in, line)) throw InvalidDataException("Пустой файл состояния");
-    auto dateParts = tokenize(line);
+    auto dateParts = tokenizeQuoted(line);
     if (dateParts.size() < 2 || dateParts[0] != "DATE") throw InvalidDataException("Некорректный формат DATE");
     tmp.setCurrentDate(dateParts[1]);
 
     auto readSection = [&](const std::string& header) -> int {
         if (!std::getline(in, line)) throw InvalidDataException("Ожидалась секция " + header);
-        auto parts = tokenize(line);
+        auto parts = tokenizeQuoted(line);
         if (parts.size() < 2 || parts[0] != header) throw InvalidDataException("Ожидалась секция " + header);
         return std::stoi(parts[1]);
     };
 
+    auto readTokens = [&]() {
+        std::getline(in, line);
+        return tokenizeQuoted(line);
+    };
+
     int nVar = readSection("VARIETIES");
     for (int i = 0; i < nVar; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 8) throw InvalidDataException("Некорректная строка сорта");
         double heightM = 0.0;
         double crownDiameter = 0.0;
@@ -89,8 +76,7 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
 
     int nLoc = readSection("LOCATIONS");
     for (int i = 0; i < nLoc; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 6) throw InvalidDataException("Некорректная строка места");
         int cap = std::stoi(p[3]);
         int occ = std::stoi(p[4]);
@@ -102,8 +88,7 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
 
     int nSup = readSection("SUPPLIERS");
     for (int i = 0; i < nSup; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 10) throw InvalidDataException("Некорректная строка поставщика");
         if (p.size() >= 11) {
             tmp.addSupplierRaw(std::stoi(p[0]), p[1], p[2], p[3], p[4], p[5],
@@ -118,16 +103,14 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
 
     int nBatch = readSection("BATCHES");
     for (int i = 0; i < nBatch; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 9) throw InvalidDataException("Некорректная строка партии");
         tmp.addBatchRaw(std::stoi(p[0]), std::stoi(p[1]), std::stoi(p[2]), p[3], std::stoi(p[4]), std::stoi(p[5]), std::stod(p[6]), p[7], std::stod(p[8]));
     }
 
     int nPlant = readSection("PLANTS");
     for (int i = 0; i < nPlant; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 8) throw InvalidDataException("Некорректная строка растения");
         int id = std::stoi(p[0]);
         int varId = std::stoi(p[1]);
@@ -157,8 +140,7 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
 
     int nOrder = readSection("ORDERS");
     for (int i = 0; i < nOrder; ++i) {
-        std::getline(in, line);
-        auto p = tokenize(line);
+        auto p = readTokens();
         if (p.size() < 8) throw InvalidDataException("Некорректная строка заказа");
         int oid = std::stoi(p[0]);
         std::string client = p[1];

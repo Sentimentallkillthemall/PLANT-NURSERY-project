@@ -17,6 +17,21 @@ void VarietyDetailModal::open(int varietyId) {
     showVarietyDetail = true;
 }
 
+void VarietyDetailModal::drawVarietyCharacteristics(const Variety& var) {
+    if (var.getPlantType() == "дерево") {
+        ImGui::Text("Высота: %.1f м", var.getHeightM());
+        ImGui::Text("Освещённость: %s", var.getLightRequirement().c_str());
+    } else if (var.getPlantType() == "цветок") {
+        ImGui::Text("Период цветения: %s", var.getBloomPeriod().c_str());
+        ImGui::Text("Цвет цветения: %s", var.getColor().c_str());
+    } else if (var.getPlantType() == "кустарник") {
+        ImGui::Text("Диаметр кроны: %.1f м", var.getCrownDiameter());
+        ImGui::Text("Форма роста: %s", var.getGrowthForm().c_str());
+    }
+    ImGui::Text("Адаптация: %d дн · Свет: %s · Место: %s",
+                var.getAdaptationDays(), var.getLightRequirement().c_str(), var.getPreferredLocation().c_str());
+}
+
 void VarietyDetailModal::draw() {
     if (!showVarietyDetail) return;
     const Variety* var = nullptr;
@@ -46,18 +61,7 @@ void VarietyDetailModal::draw() {
             ImGui::PushFont(app.getInterSemiBold());
             ImGui::Text("Характеристики:");
             ImGui::PopFont();
-            if (var->getPlantType() == "дерево") {
-                ImGui::Text("Высота: %.1f м", var->getHeightM());
-                ImGui::Text("Освещённость: %s", var->getLightRequirement().c_str());
-            } else if (var->getPlantType() == "цветок") {
-                ImGui::Text("Период цветения: %s", var->getBloomPeriod().c_str());
-                ImGui::Text("Цвет цветения: %s", var->getColor().c_str());
-            } else if (var->getPlantType() == "кустарник") {
-                ImGui::Text("Диаметр кроны: %.1f м", var->getCrownDiameter());
-                ImGui::Text("Форма роста: %s", var->getGrowthForm().c_str());
-            }
-            ImGui::Text("Адаптация: %d дн · Свет: %s · Место: %s",
-                        var->getAdaptationDays(), var->getLightRequirement().c_str(), var->getPreferredLocation().c_str());
+            drawVarietyCharacteristics(*var);
             ImGui::Separator();
             ImGui::Text("Инструкция по уходу:");
             Plant* sample = nullptr;
@@ -108,18 +112,7 @@ void VarietyDetailModal::draw() {
         ImGui::PushFont(app.getInterSemiBold());
         ImGui::Text("Характеристики сорта:");
         ImGui::PopFont();
-        if (var->getPlantType() == "дерево") {
-            ImGui::Text("Высота: %.1f м", var->getHeightM());
-            ImGui::Text("Освещённость: %s", var->getLightRequirement().c_str());
-        } else if (var->getPlantType() == "цветок") {
-            ImGui::Text("Период цветения: %s", var->getBloomPeriod().c_str());
-            ImGui::Text("Цвет цветения: %s", var->getColor().c_str());
-        } else if (var->getPlantType() == "кустарник") {
-            ImGui::Text("Диаметр кроны: %.1f м", var->getCrownDiameter());
-            ImGui::Text("Форма роста: %s", var->getGrowthForm().c_str());
-        }
-        ImGui::Text("Адаптация: %d дн · Свет: %s · Место: %s",
-                    var->getAdaptationDays(), var->getLightRequirement().c_str(), var->getPreferredLocation().c_str());
+        drawVarietyCharacteristics(*var);
         auto stocks = nursery.stockByVariety();
         for (const auto& s : stocks) {
             if (s.varietyId != selectedVarietyId) continue;

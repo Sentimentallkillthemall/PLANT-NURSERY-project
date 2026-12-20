@@ -1,5 +1,6 @@
 #include "AuthService.h"
 #include "GuiUtils.h"
+#include "Utils.h"
 #include <cctype>
 #include <cstdio>
 #include <fstream>
@@ -59,32 +60,6 @@ bool AuthService::saveUsers() const {
     return true;
 }
 
-static std::vector<std::string> SplitQuoted(const std::string& s) {
-    std::vector<std::string> tokens;
-    std::string cur;
-    bool inQuotes = false;
-    for (size_t i = 0; i < s.size(); ++i) {
-        char c = s[i];
-        if (c == '"') {
-            if (inQuotes && i + 1 < s.size() && s[i + 1] == '"') {
-                cur += '"';
-                ++i;
-            } else {
-                inQuotes = !inQuotes;
-            }
-        } else if (c == ' ' && !inQuotes) {
-            if (!cur.empty()) {
-                tokens.push_back(cur);
-                cur.clear();
-            }
-        } else {
-            cur += c;
-        }
-    }
-    if (!cur.empty()) tokens.push_back(cur);
-    return tokens;
-}
-
 void AuthService::loadUsers() {
     users.clear();
     users.push_back({"admin", hashToString(hashPassword("admin", "1234")), "Администратор", "", "", true});
@@ -93,7 +68,7 @@ void AuthService::loadUsers() {
     std::string line;
     while (std::getline(in, line)) {
         if (line.empty()) continue;
-        auto p = SplitQuoted(line);
+        auto p = tokenizeQuoted(line);
         if (p.size() < 6) continue;
         UserAccount u;
         u.login = p[0];

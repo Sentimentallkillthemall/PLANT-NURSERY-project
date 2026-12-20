@@ -81,3 +81,29 @@ bool isValidPhone(std::string_view phone) {
     static const std::regex re(R"(^\+[1-9]\d{0,2}([ -]\d{1,4}){1,5}$)");
     return std::regex_match(std::string(phone), re);
 }
+
+std::vector<std::string> tokenizeQuoted(std::string_view s) {
+    std::vector<std::string> tokens;
+    std::string cur;
+    bool inQuotes = false;
+    for (size_t i = 0; i < s.size(); ++i) {
+        char c = s[i];
+        if (c == '"') {
+            if (inQuotes && i + 1 < s.size() && s[i + 1] == '"') {
+                cur += '"';
+                ++i;
+            } else {
+                inQuotes = !inQuotes;
+            }
+        } else if (c == ' ' && !inQuotes) {
+            if (!cur.empty()) {
+                tokens.push_back(cur);
+                cur.clear();
+            }
+        } else {
+            cur += c;
+        }
+    }
+    if (!cur.empty()) tokens.push_back(cur);
+    return tokens;
+}

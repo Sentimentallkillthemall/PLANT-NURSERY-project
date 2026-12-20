@@ -12,6 +12,7 @@ public:
     void open(int varietyId);
 
 private:
+    void drawVarietyCharacteristics(const Variety& var);
     GuiApp& app;
     Nursery& nursery;
     BuyerCatalogTab& buyerCatalog;

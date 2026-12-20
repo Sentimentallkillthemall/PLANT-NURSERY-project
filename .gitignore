@@ -85,3 +85,7 @@ _inspect_out.txt
 
 # Third-party library (not tracked)
 imgui/
+
+# Local-only files
+sonar-project.properties
+*.docx

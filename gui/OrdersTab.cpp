@@ -25,7 +25,7 @@ void OrdersTab::draw() {
         ImGui::TableSetupColumn("Срок");
         ImGui::TableSetupColumn("Статус");
         ImGui::TableSetupColumn("Сумма");
-        if (app.getAuth().isAdmin()) ImGui::TableSetupColumn("Действие");
+        if (app.getAuth().isAdmin()) ImGui::TableSetupColumn("Действие", ImGuiTableColumnFlags_WidthFixed, 220.0f);
         ImGui::TableHeadersRow();
         for (const auto& o : nursery.getOrders()) {
             if (!app.getAuth().isAdmin() && ordersMineOnly && o.getClientName() != app.getAuth().getCurrentUserName()) continue;

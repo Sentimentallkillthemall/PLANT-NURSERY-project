@@ -279,8 +279,7 @@ void Nursery::autoPlace(int batchId) {
     std::sort(candidates.begin(), candidates.end(),
               [&](const GrowingLocation* a, const GrowingLocation* b) {
                   int la = lightRank(a);
-                  int lb = lightRank(b);
-                  if (la != lb) return la < lb;
+                  if (int lb = lightRank(b); la != lb) return la < lb;
                   return a->freeSlots() > b->freeSlots();
               });
     if (candidates.empty()) throw InvalidOperationException("Нет свободного места типа " + var->getPreferredLocation()

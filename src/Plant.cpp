@@ -61,30 +61,6 @@ bool Plant::markSold() {
     return true;
 }
 
-std::ostream& operator<<(std::ostream& os, const Plant& p) {
-    os << p.id << ';' << p.varietyId << ';' << p.batchId << ';' << p.locationId << ';'
-       << p.price << ';' << p.ageMonths << ';' << p.health << ';' << p.status;
-    return os;
-}
-
-std::istream& operator>>(std::istream& is, Plant& p) {
-    auto readSep = [&is]() {
-        char sep = '\0';
-        if (!(is >> sep) || sep != ';') is.setstate(std::ios::failbit);
-        return static_cast<bool>(is);
-    };
-    auto readNonNegative = [&is](auto& value) {
-        if (!(is >> value)) return false;
-        if (value < 0) { is.setstate(std::ios::failbit); return false; }
-        return true;
-    };
-    bool ok = (is >> p.id) && readSep() && (is >> p.varietyId) && readSep() && (is >> p.batchId) && readSep() &&
-              (is >> p.locationId) && readSep() && readNonNegative(p.price) && readSep() &&
-              readNonNegative(p.ageMonths) && readSep() && (is >> p.health) && readSep() && (is >> p.status);
-    (void)ok;
-    return is;
-}
-
 bool Plant::operator==(const Plant& other) const {
     return id == other.id;
 }

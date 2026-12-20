@@ -13,7 +13,7 @@ void Plant::printInfo() const{
     << "Health: " << health << '\n' << "Status: " << status;
 }
 
-Plant::~Plant() {}
+Plant::~Plant() = default;
 
 void Plant::writeTo(std::ostream& os) const {
     os << id << ' ' << varietyId << ' ' << batchId << ' ' << locationId << ' '

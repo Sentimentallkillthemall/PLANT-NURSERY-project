@@ -224,7 +224,8 @@ void BuyerCatalogTab::draw() {
                         snprintf(lastBuyerOrderInfo, sizeof(lastBuyerOrderInfo), "Заказ №%d создан.", newOrderId);
                     }
                     showBuyerOrderSuccess = true;
-                    orderClient[0] = orderPhone[0] = '\0';
+                    orderClient[0] = '\0';
+                    orderPhone[0] = '\0';
                     buyerCart.clear();
                     ImGui::CloseCurrentPopup();
                 } catch (const NurseryException& e) { app.showError(e.what()); }

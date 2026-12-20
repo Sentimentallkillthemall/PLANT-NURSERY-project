@@ -105,7 +105,8 @@ void OrdersTab::draw() {
                     std::vector<OrderItem> items;
                     for (int pid : cartPlantIds) items.push_back({pid, -1, 1, 0.0});
                     nursery.createOrder(orderClient, orderPhone, items);
-                    orderClient[0] = orderPhone[0] = '\0';
+                    orderClient[0] = '\0';
+                    orderPhone[0] = '\0';
                     cartPlantIds.clear();
                     ImGui::CloseCurrentPopup();
                 } catch (const NurseryException& e) { app.showError(e.what()); }

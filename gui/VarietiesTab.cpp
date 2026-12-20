@@ -164,7 +164,8 @@ void VarietiesTab::draw() {
                     if (tex != 0) textures.cacheTexture(newId, tex);
                     varietyImageBuf[0] = '\0';
                 }
-                buf1[0] = buf3[0] = '\0';
+                buf1[0] = '\0';
+                buf3[0] = '\0';
                 ImGui::CloseCurrentPopup();
             } catch (const NurseryException& e) { app.showError(e.what()); }
         }

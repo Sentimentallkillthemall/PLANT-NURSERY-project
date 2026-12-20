@@ -51,7 +51,11 @@ void SuppliersTab::draw() {
         if (ImGui::Button("Добавить")) {
             try {
                 nursery.addSupplier(buf6, buf7, buf8, buf9, bufCountry, supplierQualityPct / 100.0f, supplierPriceFactor);
-                buf6[0] = buf7[0] = buf8[0] = buf9[0] = bufCountry[0] = '\0';
+                buf6[0] = '\0';
+                buf7[0] = '\0';
+                buf8[0] = '\0';
+                buf9[0] = '\0';
+                bufCountry[0] = '\0';
                 ImGui::CloseCurrentPopup();
             } catch (const NurseryException& e) { app.showError(e.what()); }
         }

@@ -43,7 +43,7 @@ bool Flower::isBlooming(const std::string& currentDate) const {
 }
 
 bool Flower::isSellable(const std::string& currentDate) const {
-    return Plant::isSellable(currentDate) && isBlooming(currentDate);
+    return Plant::isSellable(currentDate);
 }
 
 double Flower::requiredSpace() const {

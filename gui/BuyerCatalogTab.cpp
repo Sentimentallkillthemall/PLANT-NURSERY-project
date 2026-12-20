@@ -66,7 +66,7 @@ void BuyerCatalogTab::draw() {
         ImGui::PopFont();
         ImGui::PushFont(app.getInterBold());
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.18f, 0.35f, 0.15f, 1.0f));
-        ImGui::Text("%.2f BYN", var->getPrice());
+        ImGui::Text("%.2f BYN", GuiUtils::varietyEffectivePrice(nursery, s.varietyId));
         ImGui::PopStyleColor();
         ImGui::PopFont();
         ImGui::SameLine();

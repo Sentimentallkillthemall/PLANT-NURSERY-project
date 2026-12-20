@@ -53,6 +53,15 @@ std::string GuiUtils::batchVarietyName(const Nursery& nursery, int batchId) {
     }
     return "—";
 }
+double GuiUtils::varietyEffectivePrice(const Nursery& nursery, int varietyId) {
+    for (auto* p : nursery.getPlants()) {
+        if (p->getVarietyId() == varietyId) return p->effectivePrice(nursery.getCurrentDate());
+    }
+    for (const auto& v : nursery.getVarieties()) {
+        if (v.getId() == varietyId) return v.getPrice();
+    }
+    return 0.0;
+}
 
 void GuiUtils::calcTextureUV(GLuint tex, float cardW, float cardH, ImVec2& uv0, ImVec2& uv1) {
     uv0 = ImVec2(0.0f, 0.0f);

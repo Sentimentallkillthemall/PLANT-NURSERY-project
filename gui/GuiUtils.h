@@ -25,6 +25,7 @@ public:
     static std::string locationName(const Nursery& nursery, int id);
     static std::string supplierName(const Nursery& nursery, int id);
     static std::string batchVarietyName(const Nursery& nursery, int batchId);
+    static double varietyEffectivePrice(const Nursery& nursery, int varietyId);
     static void calcTextureUV(GLuint tex, float cardW, float cardH, ImVec2& uv0, ImVec2& uv1);
     static int daysBetween(std::string_view from, std::string_view to);
     static std::vector<UpcomingEvent> collectUpcomingEvents(const Nursery& nursery);

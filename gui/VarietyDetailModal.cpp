@@ -55,7 +55,7 @@ void VarietyDetailModal::draw() {
             ImGui::Text("%s (%s)", var->getPlantType().c_str(), var->getColor().c_str());
             ImGui::PushFont(app.getInterBold());
             ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.18f, 0.35f, 0.15f, 1.0f));
-            ImGui::Text("%.2f BYN", var->getPrice());
+            ImGui::Text("%.2f BYN", GuiUtils::varietyEffectivePrice(nursery, selectedVarietyId));
             ImGui::PopStyleColor();
             ImGui::PopFont();
             ImGui::Separator();

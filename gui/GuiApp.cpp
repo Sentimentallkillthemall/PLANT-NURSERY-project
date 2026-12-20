@@ -181,7 +181,7 @@ int GuiApp::run(HINSTANCE hInstance, int nCmdShow) {
     HGLRC hRC = wglCreateContext(hDC);
     wglMakeCurrent(hDC, hRC);
 
-    PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
+    auto wglSwapIntervalEXT = reinterpret_cast<PFNWGLSWAPINTERVALEXTPROC>(wglGetProcAddress("wglSwapIntervalEXT"));
 if (wglSwapIntervalEXT) {
     wglSwapIntervalEXT(1);
 }

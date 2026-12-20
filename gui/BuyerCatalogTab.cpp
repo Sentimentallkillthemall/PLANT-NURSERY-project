@@ -32,7 +32,7 @@ void BuyerCatalogTab::draw() {
     if (cols < 1) cols = 1;
     int col = 0;
     for (const auto& s : stocks) {
-        const Variety* var = nullptr;
+        auto* var = static_cast<const Variety*>(nullptr);
         for (const auto& v : nursery.getVarieties()) if (v.getId() == s.varietyId) { var = &v; break; }
         if (!var) continue;
         if (col > 0) ImGui::SameLine(0, spacing);

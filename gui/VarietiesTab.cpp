@@ -71,11 +71,18 @@ void VarietiesTab::draw() {
                     strncpy_s(editName, v.getName().c_str(), sizeof(editName) - 1);
                     strncpy_s(editColor, v.getColor().c_str(), sizeof(editColor) - 1);
                     editAdapt = v.getAdaptationDays();
-                    editLightIdx = v.getLightRequirement() == "низкая" ? 0 : (v.getLightRequirement() == "высокая" ? 2 : 1);
-                    editLocIdx = v.getPreferredLocation() == "оранжерея" ? 1 : (v.getPreferredLocation() == "открытый грунт" ? 2 : 0);
+                    editLightIdx = 1;
+                    if (v.getLightRequirement() == "низкая") editLightIdx = 0;
+                    if (v.getLightRequirement() == "высокая") editLightIdx = 2;
+                    editLocIdx = 0;
+                    if (v.getPreferredLocation() == "оранжерея") editLocIdx = 1;
+                    if (v.getPreferredLocation() == "открытый грунт") editLocIdx = 2;
                     editPrice = (float)v.getPrice();
                     editHeight = (float)v.getHeightM();
-                    editBloomIdx = v.getBloomPeriod() == "лето" ? 1 : (v.getBloomPeriod() == "осень" ? 2 : (v.getBloomPeriod() == "зима" ? 3 : 0));
+                    editBloomIdx = 0;
+                    if (v.getBloomPeriod() == "лето") editBloomIdx = 1;
+                    if (v.getBloomPeriod() == "осень") editBloomIdx = 2;
+                    if (v.getBloomPeriod() == "зима") editBloomIdx = 3;
                     editCrown = (float)v.getCrownDiameter();
                     editGrowthIdx = v.getGrowthForm() == "ампельный" ? 1 : (v.getGrowthForm() == "ползучий" ? 2 : 0);
                 }

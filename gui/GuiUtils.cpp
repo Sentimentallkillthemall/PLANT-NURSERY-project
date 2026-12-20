@@ -122,7 +122,7 @@ std::vector<GuiUtils::UpcomingEvent> GuiUtils::collectUpcomingEvents(const Nurse
         if (lightMismatch) factor *= 0.7;
         if (typeMismatch) factor *= 0.8;
         int effectiveDays = static_cast<int>(var->getAdaptationDays() / factor + 0.5);
-        std::string ready = b.readyDate(effectiveDays);
+        auto ready = b.readyDate(effectiveDays);
         int left = daysBetween(today, ready);
         std::string object = "Партия " + std::to_string(b.getId()) + " · " + var->getName();
         std::string title = "Партия готова";

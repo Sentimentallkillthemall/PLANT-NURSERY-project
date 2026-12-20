@@ -44,7 +44,7 @@ void Nursery::refreshAdaptation() {
         double factor = 1.0;
         if (lightMismatch) factor *= 0.7;
         if (typeMismatch) factor *= 0.8;
-        int effectiveDays = static_cast<int>(var->getAdaptationDays() / factor + 0.5);
+        auto effectiveDays = static_cast<int>(var->getAdaptationDays() / factor + 0.5);
         if (batch.isReady(currentDate, effectiveDays)) {
             batch.setStatus("ГОТОВА К ПРОДАЖЕ");
             for (auto* p : plants) {
@@ -162,7 +162,7 @@ void Nursery::registerArrival(int supplierId, int varietyId, int quantity, doubl
 
     static std::mt19937 rng{std::random_device{}()}; // NOSONAR cpp:S2245 - non-security use: supplier quality jitter for defect simulation
     std::normal_distribution<double> dist(0.0, 0.05);
-    double actualQuality = sup->getQuality() + dist(rng);
+    auto actualQuality = sup->getQuality() + dist(rng);
     if (actualQuality < 0.0) actualQuality = 0.0;
     if (actualQuality > 1.0) actualQuality = 1.0;
     int defectiveCount = static_cast<int>(quantity * (1.0 - actualQuality) + 0.5);

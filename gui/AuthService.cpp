@@ -25,7 +25,7 @@ std::string AuthService::hashToString(uint64_t h) {
 bool AuthService::isValidLogin(const std::string& login) {
     if (login.size() < 3 || login.size() > 32) return false;
     for (char c : login) {
-        unsigned char u = (unsigned char)c;
+        auto u = static_cast<unsigned char>(c);
         if (!(std::isalnum(u) || c == '_' || c == '.' || c == '-')) return false;
     }
     return true;

@@ -52,6 +52,18 @@ void OrdersTab::draw() {
                         }
                         catch (const NurseryException& e) { app.showError(e.what()); }
                     }
+                    if (o.getStatus() == "НОВЫЙ" || o.getStatus() == "СОБРАН") {
+                        ImGui::SameLine();
+                        if (ImGui::Button(("Отменить##" + std::to_string(o.getId())).c_str())) {
+                            try {
+                                nursery.cancelOrder(o.getId());
+                                char msg[256];
+                                snprintf(msg, sizeof(msg), "Заказ ID %d отменён, статус: %s", o.getId(), o.getStatus().c_str());
+                                FileManager::writeLog(msg);
+                            }
+                            catch (const NurseryException& e) { app.showError(e.what()); }
+                        }
+                    }
                 }
             }
         }

@@ -7,14 +7,6 @@
 #include <sstream>
 #include <iostream>
 
-static std::vector<std::string> split(const std::string& s, char delim) {
-    std::vector<std::string> parts;
-    std::stringstream ss(s);
-    std::string part;
-    while (std::getline(ss, part, delim)) parts.push_back(part);
-    return parts;
-}
-
 static std::vector<std::string> tokenize(const std::string& s) {
     std::vector<std::string> tokens;
     std::string cur;

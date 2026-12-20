@@ -1,4 +1,5 @@
 #include "VarietiesTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "exceptions/NurseryException.h"
@@ -161,6 +162,11 @@ void VarietiesTab::draw() {
                 if (growthIdx < 0 || growthIdx >= 3) growthIdx = 0;
                 nursery.addVariety(buf1, types[varietyTypeIdx], buf3, intVal, lightLevels[lightIdx], locTypes[varietyLocIdx], priceVal,
                                    heightVal, bloomPeriods[bloomIdx], crownVal, growthForms[growthIdx]);
+                {
+                    char msg[256];
+                    snprintf(msg, sizeof(msg), "Добавлен сорт: %s (%s)", buf1, types[varietyTypeIdx]);
+                    FileManager::writeLog(msg);
+                }
                 int newId = 0;
                 for (const auto& v : nursery.getVarieties()) {
                     if (v.getId() > newId) newId = v.getId();
@@ -241,6 +247,11 @@ void VarietiesTab::draw() {
                     nursery.updateVariety(editVarietyId, editName, editColor, editAdapt,
                                           lightLevels[editLightIdx], locTypes[editLocIdx], editPrice,
                                           editHeight, bloomPeriods[editBloomIdx], editCrown, growthForms[editGrowthIdx]);
+                    {
+                        char msg[256];
+                        snprintf(msg, sizeof(msg), "Изменён сорт ID %d: %s", editVarietyId, editName);
+                        FileManager::writeLog(msg);
+                    }
                     editVarietyId = -1;
                     ImGui::CloseCurrentPopup();
                 } catch (const NurseryException& e) { app.showError(e.what()); }
@@ -301,6 +312,12 @@ void VarietiesTab::draw() {
                     }
                 }
                 nursery.registerArrival(supId, arrivalVarietyId, arrivalQty, arrivalCost, locId);
+                {
+                    char msg[256];
+                    snprintf(msg, sizeof(msg), "Зарегистрирована поставка: сорт ID %d, поставщик ID %d, количество %d",
+                             arrivalVarietyId, supId, arrivalQty);
+                    FileManager::writeLog(msg);
+                }
                 ImGui::CloseCurrentPopup();
             } catch (const NurseryException& e) { app.showError(e.what()); }
         }

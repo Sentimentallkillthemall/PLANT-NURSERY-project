@@ -1,4 +1,5 @@
 #include "LocationsTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "exceptions/NurseryException.h"
@@ -44,7 +45,12 @@ void LocationsTab::draw() {
             ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.50f, 0.87f, 0.52f, 1.0f));
             ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.38f, 0.78f, 0.41f, 1.0f));
             if (ImGui::Button(("Удалить##" + std::to_string(l.getId())).c_str())) {
-                try { nursery.removeLocation(l.getId()); }
+                try {
+                    nursery.removeLocation(l.getId());
+                    char msg[256];
+                    snprintf(msg, sizeof(msg), "Удалено место ID %d: %s", l.getId(), l.getName().c_str());
+                    FileManager::writeLog(msg);
+                }
                 catch (const NurseryException& e) { app.showError(e.what()); }
             }
             ImGui::PopStyleColor(3);
@@ -63,6 +69,11 @@ void LocationsTab::draw() {
                 if (varietyLocIdx < 0 || varietyLocIdx >= 3) varietyLocIdx = 0;
                 if (lightIdx < 0 || lightIdx >= 3) lightIdx = 1;
                 nursery.addLocation(buf4, locTypes[varietyLocIdx], intVal, locLight[lightIdx]);
+                {
+                    char msg[256];
+                    snprintf(msg, sizeof(msg), "Добавлено место: %s (%s)", buf4, locTypes[varietyLocIdx]);
+                    FileManager::writeLog(msg);
+                }
                 buf4[0] = '\0';
                 ImGui::CloseCurrentPopup();
             } catch (const NurseryException& e) { app.showError(e.what()); }

@@ -4,6 +4,8 @@
 #include "Shrub.h"
 #include "Utils.h"
 #include "exceptions/InvalidDataException.h"
+#include <chrono>
+#include <ctime>
 #include <fstream>
 #include <sstream>
 #include <iostream>
@@ -165,7 +167,13 @@ void FileManager::loadState(Nursery& nursery, const std::string& filename) {
 void FileManager::writeLog(const std::string& message, const std::string& filename) {
     std::ofstream out(filename, std::ios::app);
     if (!out) return;
-    out << message << "\n";
+    auto now = std::chrono::system_clock::now();
+    std::time_t t = std::chrono::system_clock::to_time_t(now);
+    std::tm tm{};
+    localtime_s(&tm, &t);
+    char stamp[32];
+    std::strftime(stamp, sizeof(stamp), "%Y-%m-%d %H:%M:%S", &tm);
+    out << "[" << stamp << "] " << message << "\n";
 }
 
 void FileManager::createReport(const Nursery& nursery, const std::string& filename) {

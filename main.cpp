@@ -98,6 +98,7 @@ int main() {
             }
             nursery.addVariety(name, type, color, adapt, light, loc, price,
                                heightM, bloomPeriod, crownDiameter, growthForm);
+            FileManager::writeLog("Добавлен сорт: " + name + " (" + type + ")");
             break;
         }
         case 2: {
@@ -113,6 +114,7 @@ int main() {
             else if (lightChoice == 3) light = "высокая";
             else throw InvalidDataException("Неверная освещённость");
             nursery.addLocation(name, type, cap, light);
+            FileManager::writeLog("Добавлено место: " + name + " (" + type + ")");
             break;
         }
         case 3: {
@@ -126,6 +128,7 @@ int main() {
             std::cout << "Качество (%): "; std::cin >> qualityPct;
             std::cout << "Наценка (0.8-1.5): "; std::cin >> priceFactor;
             nursery.addSupplier(name, phone, email, spec, country, qualityPct / 100.0, priceFactor);
+            FileManager::writeLog("Добавлен поставщик: " + name + " (" + country + ")");
             break;
         }
         case 4: {
@@ -137,6 +140,8 @@ int main() {
             std::cout << "Стоимость: "; std::cin >> cost;
             std::cout << "ID места (-1 = авто): "; locId = readInt();
             nursery.registerArrival(supId, varId, qty, cost, locId);
+            FileManager::writeLog("Зарегистрирована поставка: сорт ID " + std::to_string(varId) +
+                                  ", поставщик ID " + std::to_string(supId) + ", количество " + std::to_string(qty));
             break;
         }
         case 5: {
@@ -171,24 +176,28 @@ int main() {
             OrderItem item{pid, -1, 1, 0.0};
             int oid = nursery.createOrder(name, phone, {item});
             std::cout << "Заказ создан: " << oid << "\n";
+            FileManager::writeLog("Создан заказ ID " + std::to_string(oid) + ": " + name);
             break;
         }
         case 9: {
             std::cout << "ID заказа: ";
             int oid = readInt();
             nursery.advanceOrder(oid);
+            FileManager::writeLog("Заказ ID " + std::to_string(oid) + " продвинут");
             break;
         }
         case 10: {
             std::cout << "ID заказа: ";
             int oid = readInt();
             nursery.cancelOrder(oid);
+            FileManager::writeLog("Заказ ID " + std::to_string(oid) + " отменён");
             break;
         }
         case 11: {
             std::cout << "ID растения: ";
             int pid = readInt();
             nursery.writeOff(pid);
+            FileManager::writeLog("Растение ID " + std::to_string(pid) + " списано");
             break;
         }
         case 12: {
@@ -196,8 +205,13 @@ int main() {
             int pid = readInt();
             Plant* p = nursery.findPlant(pid);
             if (p) {
-                if (p->getHealth() == "КАРАНТИН") p->releaseFromQuarantine();
-                else p->quarantine();
+                if (p->getHealth() == "КАРАНТИН") {
+                    p->releaseFromQuarantine();
+                    FileManager::writeLog("Растение ID " + std::to_string(pid) + " снято с карантина");
+                } else {
+                    p->quarantine();
+                    FileManager::writeLog("Растение ID " + std::to_string(pid) + " отправлено в карантин");
+                }
             }
             break;
         }
@@ -206,18 +220,20 @@ int main() {
             int n = readInt();
             nursery.advanceDays(n);
             std::cout << "Текущая дата: " << nursery.getCurrentDate() << "\n";
+            FileManager::writeLog("Календарь: +" + std::to_string(n) + " дн., текущая дата " + nursery.getCurrentDate());
             break;
         }
         case 14: nursery.stockReport(); break;
         case 15: nursery.alerts(); break;
-        case 16: FileManager::saveState(nursery, "state.txt"); FileManager::writeLog("Сохранено состояние"); break;
-        case 17: FileManager::loadState(nursery, "state.txt"); FileManager::writeLog("Загружено состояние"); break;
-        case 18: FileManager::createReport(nursery, "report.txt"); FileManager::writeLog("Создан отчёт"); break;
+        case 16: FileManager::saveState(nursery, "state.txt"); FileManager::writeLog("Сохранено состояние (state.txt)"); break;
+        case 17: FileManager::loadState(nursery, "state.txt"); FileManager::writeLog("Загружено состояние (state.txt)"); break;
+        case 18: FileManager::createReport(nursery, "report.txt"); FileManager::writeLog("Создан отчёт (report.txt)"); break;
         case 19: {
             std::cout << "ID места: ";
             int lid = readInt();
             nursery.removeLocation(lid);
             std::cout << "Место удалено\n";
+            FileManager::writeLog("Удалено место ID " + std::to_string(lid));
             break;
         }
         default:

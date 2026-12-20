@@ -1,4 +1,5 @@
 #include "SuppliersTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "Utils.h"
@@ -51,6 +52,11 @@ void SuppliersTab::draw() {
         if (ImGui::Button("Добавить")) {
             try {
                 nursery.addSupplier(buf6, buf7, buf8, buf9, bufCountry, supplierQualityPct / 100.0f, supplierPriceFactor);
+                {
+                    char msg[256];
+                    snprintf(msg, sizeof(msg), "Добавлен поставщик: %s (%s)", buf6, bufCountry);
+                    FileManager::writeLog(msg);
+                }
                 buf6[0] = '\0';
                 buf7[0] = '\0';
                 buf8[0] = '\0';

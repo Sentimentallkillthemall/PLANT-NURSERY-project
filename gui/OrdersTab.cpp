@@ -1,4 +1,5 @@
 #include "OrdersTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "Utils.h"
@@ -43,7 +44,12 @@ void OrdersTab::draw() {
                 ImGui::TableNextColumn();
                 if (o.getStatus() != "ВЫПОЛНЕН" && o.getStatus() != "ОТМЕНЁН") {
                     if (ImGui::Button(("Продвинуть##" + std::to_string(o.getId())).c_str())) {
-                        try { nursery.advanceOrder(o.getId()); }
+                        try {
+                            nursery.advanceOrder(o.getId());
+                            char msg[256];
+                            snprintf(msg, sizeof(msg), "Заказ ID %d продвинут, статус: %s", o.getId(), o.getStatus().c_str());
+                            FileManager::writeLog(msg);
+                        }
                         catch (const NurseryException& e) { app.showError(e.what()); }
                     }
                 }
@@ -104,7 +110,12 @@ void OrdersTab::draw() {
                 try {
                     std::vector<OrderItem> items;
                     for (int pid : cartPlantIds) items.push_back({pid, -1, 1, 0.0});
-                    nursery.createOrder(orderClient, orderPhone, items);
+                    int newOrderId = nursery.createOrder(orderClient, orderPhone, items);
+                    {
+                        char msg[256];
+                        snprintf(msg, sizeof(msg), "Создан заказ ID %d: %s, растений: %d", newOrderId, orderClient, (int)items.size());
+                        FileManager::writeLog(msg);
+                    }
                     orderClient[0] = '\0';
                     orderPhone[0] = '\0';
                     cartPlantIds.clear();

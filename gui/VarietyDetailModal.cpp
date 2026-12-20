@@ -1,5 +1,6 @@
 #include "VarietyDetailModal.h"
 #include "BuyerCatalogTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "Flower.h"
@@ -154,11 +155,21 @@ void VarietyDetailModal::draw() {
                 if (app.getAuth().isAdmin()) {
                     if (p->getHealth() != "КАРАНТИН" && p->getStatus() != "ПРОДАНО" && p->getStatus() != "СПИСАНО") {
                         if (ImGui::Button(("В карантин##" + std::to_string(p->getId())).c_str())) {
-                            try { p->quarantine(); } catch (const NurseryException& e) { app.showError(e.what()); }
+                            try {
+                                p->quarantine();
+                                char msg[128];
+                                snprintf(msg, sizeof(msg), "Растение ID %d отправлено в карантин", p->getId());
+                                FileManager::writeLog(msg);
+                            } catch (const NurseryException& e) { app.showError(e.what()); }
                         }
                     } else if (p->getHealth() == "КАРАНТИН") {
                         if (ImGui::Button(("Снять##" + std::to_string(p->getId())).c_str())) {
-                            try { p->releaseFromQuarantine(); } catch (const NurseryException& e) { app.showError(e.what()); }
+                            try {
+                                p->releaseFromQuarantine();
+                                char msg[128];
+                                snprintf(msg, sizeof(msg), "Растение ID %d снято с карантина", p->getId());
+                                FileManager::writeLog(msg);
+                            } catch (const NurseryException& e) { app.showError(e.what()); }
                         }
                     }
                     ImGui::SameLine();
@@ -167,7 +178,12 @@ void VarietyDetailModal::draw() {
                         ImGui::PushStyleColor(ImGuiCol_ButtonHovered, ImVec4(0.941f, 0.800f, 0.800f, 1.0f));
                         ImGui::PushStyleColor(ImGuiCol_ButtonActive, ImVec4(0.922f, 0.761f, 0.761f, 1.0f));
                         if (ImGui::Button(("Списать##" + std::to_string(p->getId())).c_str())) {
-                            try { nursery.writeOff(p->getId()); } catch (const NurseryException& e) { app.showError(e.what()); }
+                            try {
+                                nursery.writeOff(p->getId());
+                                char msg[128];
+                                snprintf(msg, sizeof(msg), "Растение ID %d списано", p->getId());
+                                FileManager::writeLog(msg);
+                            } catch (const NurseryException& e) { app.showError(e.what()); }
                         }
                         ImGui::PopStyleColor(3);
                     }

@@ -4,6 +4,7 @@
 #include "GuiUtils.h"
 #include "exceptions/NurseryException.h"
 #include <cstdio>
+#include <windows.h>
 
 DashboardTab::DashboardTab(GuiApp& app_, Nursery& nursery_) : app(app_), nursery(nursery_) {}
 
@@ -68,21 +69,31 @@ void DashboardTab::draw() {
     ImGui::Text("Текущая дата: %s", nursery.getCurrentDate().c_str());
     ImGui::InputInt("Дней", &intVal);
     if (ImGui::Button("+N дней")) {
-        try { nursery.advanceDays(intVal); }
+        try {
+            nursery.advanceDays(intVal);
+            char msg[128];
+            snprintf(msg, sizeof(msg), "Календарь: +%d дн., текущая дата %s", intVal, nursery.getCurrentDate().c_str());
+            FileManager::writeLog(msg);
+        }
         catch (const NurseryException& e) { app.showError(e.what()); }
     }
     ImGui::Separator();
     if (ImGui::Button("Сохранить state.txt")) {
-        try { FileManager::saveState(nursery, "state.txt"); FileManager::writeLog("Сохранено состояние"); }
+        try { FileManager::saveState(nursery, "state.txt"); FileManager::writeLog("Сохранено состояние (state.txt)"); }
         catch (const NurseryException& e) { app.showError(e.what()); }
     }
     if (ImGui::Button("Загрузить state.txt")) {
-        try { FileManager::loadState(nursery, "state.txt"); FileManager::writeLog("Загружено состояние"); }
+        try { FileManager::loadState(nursery, "state.txt"); FileManager::writeLog("Загружено состояние (state.txt)"); }
         catch (const NurseryException& e) { app.showError(e.what()); }
     }
     if (ImGui::Button("Создать report.txt")) {
-        try { FileManager::createReport(nursery, "report.txt"); FileManager::writeLog("Создан отчёт"); }
+        try { FileManager::createReport(nursery, "report.txt"); FileManager::writeLog("Создан отчёт (report.txt)"); }
         catch (const NurseryException& e) { app.showError(e.what()); }
+    }
+    if (ImGui::Button("Открыть log.log")) {
+        FileManager::writeLog("Открыт журнал log.log");
+        HINSTANCE res = ShellExecuteW(nullptr, L"open", L"log.log", nullptr, nullptr, SW_SHOWNORMAL);
+        if ((INT_PTR)res <= 32) app.showError("Не удалось открыть log.log");
     }
     ImGui::Separator();
     ImGui::Text("Предстоящие события");

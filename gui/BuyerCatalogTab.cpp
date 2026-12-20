@@ -1,4 +1,5 @@
 #include "BuyerCatalogTab.h"
+#include "FileManager.h"
 #include "GuiApp.h"
 #include "GuiUtils.h"
 #include "Utils.h"
@@ -214,6 +215,11 @@ void BuyerCatalogTab::draw() {
                     std::vector<OrderItem> items;
                     for (int pid : buyerCart) items.push_back({pid, -1, 1, 0.0});
                     int newOrderId = nursery.createOrder(orderClient, orderPhone, items);
+                    {
+                        char msg[256];
+                        snprintf(msg, sizeof(msg), "Создан заказ ID %d: %s, растений: %d", newOrderId, orderClient, (int)items.size());
+                        FileManager::writeLog(msg);
+                    }
                     const Order* created = nullptr;
                     for (const auto& o : nursery.getOrders()) if (o.getId() == newOrderId) { created = &o; break; }
                     lastBuyerOrderId = newOrderId;
